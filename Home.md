@@ -16,54 +16,46 @@ pip install rust-dtw
 ## ❓ What is Dynamic Time Warping
 In time series analysis, dynamic time warping (DTW) is one of the algorithms for measuring similarity between two temporal sequences, which may vary in speed [1](https://en.wikipedia.org/wiki/Dynamic_time_warping). This has applications in speech recognition, time series classification and neuroscience.
 
-## Example Usage
-  
-rustDTW was designed for usage with timeseries data from functional brain regions. However any data represented as a numpy matrix can be provided.
+## API Documentation 
+
+### dtw
+Core dynamic time warping routine. Computes the distance between 2 float64 numpy arrays that represent time series data
+Example Usage:
 ```python
-import numpy as np
-import rust_dtw
-  
-rust_dtw.dtw(
-  s=np.array([0., 1., 2.]), 
-  t=np.array([3., 4., 5.]), 
-  window=50, 
-  distance_mode="euclidean"
-  )
->>> 5.0990195
+result = rust_dtw.dtw(
+    s=np.array([0., 1., 2.]),
+    t=np.array([3., 4., 5.]),
+    window=50,
+    distance_mode="euclidean"
+)
 ```
-For more examples please see `examples/`
-  
-## Developing
+* Window represents the warping window size.
+* Distance mode is the distance metric used between points (euclidean | manhattan)
 
-### Built With
-- PyO3
-- Maturin
-- rust-numpy
-- Rayon
+### dtw_connectome/dtw_matrix
+Computes the distance between each timeseries, with the timeseries data represented as a 2d numpy matrix.
+For fMRI data, we would expect an (m x n) matrix where ( number of time points x number of ROIs).
 
-### Setting up Dev
-To get started with development, simply clone the repository and edit the main library code in `src/`. Once done, simply build and test the code with `./build.sh`.
-
-```shell
-git clone https://github.com/FL33TW00D/rustDTW.git
-cd rust-dtw/
-./build.sh
+Example Usage:
+```python
+result = rust_dtw.dtw_connectome(
+    connectome=timeseries, 
+    window=100,
+    distance_mode="euclidean"
+)
 ```
 
-## Tests
+### dtw_connectomes
+Computes the DTW connectomes for an entire cohort of subjects.
+Float64 numpy matrix provided, where (m x n x k) is ( n_subjects x n_samples x n_features).
 
-All tests are implemented using pytest.
-```shell
-poetry run pytest
+Example Usage:
+```python
+result = rust_dtw.dtw_connectomes(
+    connectomes=timeseries, 
+    window=100, 
+    vectorize=False, 
+    distance_mode="euclidean"
+)
 ```
-
-## 📈 Performance
-<div align="center">
-<img src="https://raw.githubusercontent.com/FL33TW00D/rustDTW/master/examples/speed/time.png" width=60%/><br/>  
-</div>
-The above shows the performance of the rustdtw implementation vs the DTAIDistance OpenMP Python version (more benchmarks vs C implementation coming soon).
-
-## ⚠️ License
-
-`rustDTW` is free and open-source software licensed under the [MIT License](https://github.com/FLE33TW00D/rustDTW/blob/master/LICENSE).
 
